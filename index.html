@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Sheets - Cloud Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --sheet-green: #0f9d58; --bg-gray: #f8f9fa; --border-color: #e0e0e0; --text-main: #202124; --text-mut: #5f6368; --cell-border: #cccccc; --active-cell: #1a73e8; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
+        body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; background: white; color: var(--text-main); }
+
+        /* Header Bar */
+        .header { display: flex; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--border-color); }
+        .logo { color: var(--sheet-green); font-size: 36px; margin-left: 12px; }
+        .doc-info { display: flex; flex-direction: column; justify-content: center; flex: 1; }
+        .doc-title { font-size: 18px; color: var(--text-main); border: 1px solid transparent; border-radius: 4px; padding: 2px 6px; width: fit-content; outline: none; }
+        .doc-title:focus { border-color: var(--active-cell); }
+        .menu-bar { display: flex; gap: 4px; margin-top: 2px; }
+        .menu-item { font-size: 13px; color: var(--text-main); padding: 4px 7px; border-radius: 4px; cursor: pointer; }
+        .menu-item:hover { background-color: var(--bg-gray); }
+        .share-btn { background-color: #c2e7ff; color: #001d35; border: none; padding: 8px 24px; border-radius: 24px; font-weight: 500; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.2s; }
+        .share-btn:hover { background-color: #b3d4ec; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+
+        /* Toolbar */
+        .toolbar { display: flex; align-items: center; padding: 6px 16px; border-bottom: 1px solid var(--border-color); background: #edf2fa; gap: 12px; overflow-x: auto; }
+        .tool-icon { color: #444746; font-size: 15px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 4px; cursor: pointer; }
+        .tool-icon:hover { background-color: #e0e4eb; }
+        .tool-divider { width: 1px; height: 20px; background-color: #c7c7c7; }
+
+        /* Formula Bar */
+        .formula-bar { display: flex; align-items: center; padding: 4px 16px; border-bottom: 1px solid var(--border-color); }
+        .cell-ref { width: 80px; font-size: 13px; color: var(--text-mut); text-align: center; border-left: 1px solid var(--border-color); }
+        .fx-icon { color: var(--text-mut); font-style: italic; font-weight: bold; margin: 0 12px; font-family: serif; }
+        .formula-input { flex: 1; border: none; outline: none; font-size: 13px; font-family: monospace; }
+
+        /* Grid */
+        .grid-container { flex: 1; overflow: auto; position: relative; }
+        table { border-collapse: collapse; min-width: 100%; table-layout: fixed; background: white; }
+        th, td { border: 1px solid var(--cell-border); font-size: 13px; outline: none; }
+        
+        /* Headers */
+        th { background-color: var(--bg-gray); color: var(--text-mut); font-weight: 500; height: 25px; position: sticky; top: 0; z-index: 2; user-select: none; }
+        th.corner { width: 45px; min-width: 45px; left: 0; z-index: 3; background-color: var(--bg-gray); border-bottom: 2px solid #b7b7b7; border-left: 2px solid #b7b7b7; }
+        td.row-header { background-color: var(--bg-gray); color: var(--text-mut); text-align: center; position: sticky; left: 0; z-index: 1; user-select: none; width: 45px; }
+        
+        /* Cells */
+        .cell-wrapper { width: 100px; min-width: 100px; height: 21px; position: relative; }
+        .cell { width: 100%; height: 100%; padding: 0 4px; line-height: 21px; white-space: nowrap; overflow: hidden; cursor: cell; }
+        td:focus-within { border: 2px solid var(--active-cell); }
+        
+        /* Date Input specific styling */
+        .date-input { border: none; outline: none; width: 100%; height: 100%; font-family: inherit; font-size: 13px; cursor: pointer; color: var(--sheet-green); font-weight: 500; background: transparent; padding: 0 4px; }
+
+        /* Cloud Status */
+        .cloud-status { font-size: 12px; color: var(--text-mut); display: flex; align-items: center; gap: 5px; margin-right: 15px; }
+        .sync-spin { animation: spin 1s linear infinite; color: var(--sheet-green); }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Bottom Tab Bar */
+        .bottom-bar { display: flex; align-items: center; border-top: 1px solid var(--border-color); background: var(--bg-gray); padding: 0 10px; height: 35px; }
+        .add-sheet-btn { font-size: 16px; color: var(--text-mut); padding: 5px 10px; cursor: pointer; }
+        .add-sheet-btn:hover { background: #e8eaed; border-radius: 50%; }
+        .sheet-tab { background: white; border-top: 2px solid var(--sheet-green); border-left: 1px solid var(--border-color); border-right: 1px solid var(--border-color); padding: 0 15px; height: 100%; display: flex; align-items: center; font-size: 13px; font-weight: 500; color: var(--sheet-green); margin-right: 10px; box-shadow: 0 -1px 2px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <i class="fas fa-file-excel logo"></i>
+        <div class="doc-info">
+            <div class="doc-title" contenteditable="true" onblur="saveToFirebase()">مشروع الإعدادية - القياسات الهندسية</div>
+            <div class="menu-bar">
+                <div class="menu-item">ملف</div>
+                <div class="menu-item">تعديل</div>
+                <div class="menu-item">عرض</div>
+                <div class="menu-item">إدراج</div>
+                <div class="menu-item">تنسيق</div>
+                <div class="menu-item">بيانات</div>
+                <div class="menu-item">أدوات</div>
+                <div class="menu-item">الإضافات</div>
+                <div class="menu-item">مساعدة</div>
+            </div>
+        </div>
+        <div class="cloud-status" id="cloudStatus"><i class="fas fa-cloud"></i> تم الحفظ في السحابة</div>
+        <button class="share-btn"><i class="fas fa-lock"></i> مشاركة</button>
+        <img src="https://ui-avatars.com/api/?name=Eng&background=0D8ABC&color=fff" style="width:35px; border-radius:50%; margin-right:15px; cursor:pointer;">
+    </div>
+
+    <div class="toolbar">
+        <i class="fas fa-undo tool-icon"></i>
+        <i class="fas fa-redo tool-icon"></i>
+        <i class="fas fa-print tool-icon"></i>
+        <i class="fas fa-paint-roller tool-icon"></i>
+        <div class="tool-divider"></div>
+        <span style="font-size: 13px; font-weight: 500; cursor: pointer;">100% <i class="fas fa-caret-down"></i></span>
+        <div class="tool-divider"></div>
+        <span style="font-size: 13px; cursor: pointer;">Arial <i class="fas fa-caret-down"></i></span>
+        <div class="tool-divider"></div>
+        <span style="font-size: 13px; cursor: pointer;"><i class="fas fa-minus" style="font-size: 10px;"></i> 10 <i class="fas fa-plus" style="font-size: 10px;"></i></span>
+        <div class="tool-divider"></div>
+        <i class="fas fa-bold tool-icon"></i>
+        <i class="fas fa-italic tool-icon"></i>
+        <i class="fas fa-strikethrough tool-icon"></i>
+        <i class="fas fa-font tool-icon" style="border-bottom: 3px solid black;"></i>
+        <div class="tool-divider"></div>
+        <i class="fas fa-fill tool-icon" style="border-bottom: 3px solid white;"></i>
+        <i class="fas fa-border-all tool-icon"></i>
+        <i class="fas fa-object-group tool-icon"></i>
+        <div class="tool-divider"></div>
+        <i class="fas fa-align-left tool-icon"></i>
+        <i class="fas fa-align-center tool-icon"></i>
+        <i class="fas fa-align-right tool-icon"></i>
+        <i class="fas fa-filter tool-icon"></i>
+    </div>
+
+    <div class="formula-bar">
+        <div class="cell-ref" id="cellRefDisplay">A1</div>
+        <div class="fx-icon">fx</div>
+        <input type="text" class="formula-input" id="formulaInput" placeholder="أدخل الصيغة أو القيمة">
+    </div>
+
+    <div class="grid-container" id="gridContainer">
+        <table id="sheetTable">
+            <thead>
+                <tr id="colHeaders">
+                    <th class="corner"></th>
+                    </tr>
+            </thead>
+            <tbody id="gridBody">
+                </tbody>
+        </table>
+    </div>
+
+    <div class="bottom-bar">
+        <i class="fas fa-plus add-sheet-btn"></i>
+        <i class="fas fa-bars add-sheet-btn" style="margin-right: 5px;"></i>
+        <div class="sheet-tab">الورقة 1 <i class="fas fa-caret-down" style="margin-right: 8px;"></i></div>
+    </div>
+
+<script>
+    const ROWS = 50;
+    const COLS = 15;
+    // رابط قاعدة بياناتك بالضبط
+    const FIREBASE_URL = "https://advanced-platform-default-rtdb.europe-west1.firebasedatabase.app/sheetData.json";
+    
+    let activeCell = null;
+
+    // تحويل الأرقام لحروف (0=A, 1=B, 2=C)
+    function getColName(index) {
+        let name = '';
+        while (index >= 0) {
+            name = String.fromCharCode((index % 26) + 65) + name;
+            index = Math.floor(index / 26) - 1;
+        }
+        return name;
+    }
+
+    function initGrid() {
+        const thead = document.getElementById('colHeaders');
+        const tbody = document.getElementById('gridBody');
+
+        // بناء رؤوس الأعمدة
+        let colHtml = '';
+        for (let c = 0; c < COLS; c++) {
+            colHtml += `<th>${getColName(c)}${c === 3 ? ' (تاريخ)' : ''}</th>`;
+        }
+        thead.insertAdjacentHTML('beforeend', colHtml);
+
+        // بناء الصفوف
+        let bodyHtml = '';
+        for (let r = 1; r <= ROWS; r++) {
+            bodyHtml += `<tr><td class="row-header">${r}</td>`;
+            for (let c = 0; c < COLS; c++) {
+                // العمود D (رقم 3) هو عمود التاريخ
+                if (c === 3) {
+                    bodyHtml += `
+                    <td>
+                        <div class="cell-wrapper">
+                            <input type="date" class="date-input" id="cell-${r}-${c}" onchange="saveToFirebase()" onfocus="updateRef('${getColName(c)}${r}')">
+                        </div>
+                    </td>`;
+                } else {
+                    bodyHtml += `
+                    <td>
+                        <div class="cell-wrapper">
+                            <div class="cell" contenteditable="true" id="cell-${r}-${c}" 
+                                 onfocus="handleFocus(this, '${getColName(c)}${r}')" 
+                                 onblur="handleBlur(this)"></div>
+                        </div>
+                    </td>`;
+                }
+            }
+            bodyHtml += '</tr>';
+        }
+        tbody.innerHTML = bodyHtml;
+
+        // تحميل البيانات من Firebase
+        loadFromFirebase();
+        setupFormulaBar();
+    }
+
+    function handleFocus(cell, ref) {
+        activeCell = cell;
+        updateRef(ref);
+        document.getElementById('formulaInput').value = cell.dataset.formula || cell.innerText;
+    }
+
+    function handleBlur(cell) {
+        evaluateCell(cell);
+        saveToFirebase();
+    }
+
+    function updateRef(ref) {
+        document.getElementById('cellRefDisplay').innerText = ref;
+    }
+
+    function setupFormulaBar() {
+        const fInput = document.getElementById('formulaInput');
+        fInput.addEventListener('input', function() {
+            if (activeCell) {
+                activeCell.innerText = this.value;
+                if (this.value.startsWith('=')) {
+                    activeCell.dataset.formula = this.value;
+                } else {
+                    delete activeCell.dataset.formula;
+                }
+            }
+        });
+        fInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && activeCell) {
+                evaluateCell(activeCell);
+                activeCell.blur();
+                saveToFirebase();
+            }
+        });
+    }
+
+    function evaluateCell(cell) {
+        let content = cell.innerText.trim();
+        if (content.startsWith('=')) {
+            try {
+                cell.dataset.formula = content;
+                let expr = content.substring(1).toUpperCase();
+                // استبدال المراجع (مثل A1) بقيمتها
+                expr = expr.replace(/[A-Z]+[0-9]+/g, match => {
+                    const colLetters = match.replace(/[0-9]/g, '');
+                    const rowNum = match.replace(/[A-Z]/g, '');
+                    let colIndex = 0;
+                    for (let i = 0; i < colLetters.length; i++) {
+                        colIndex = colIndex * 26 + (colLetters.charCodeAt(i) - 64);
+                    }
+                    const targetEl = document.getElementById(`cell-${rowNum}-${colIndex - 1}`);
+                    return targetEl ? (parseFloat(targetEl.innerText || targetEl.value) || 0) : 0;
+                });
+                cell.innerText = new Function('return ' + expr)();
+            } catch (e) {
+                cell.innerText = "#ERROR!";
+            }
+        }
+    }
+
+    // --- الربط بقاعدة بيانات Firebase ---
+    
+    function setCloudStatus(status) {
+        const icon = document.getElementById('cloudStatus');
+        if(status === 'saving') {
+            icon.innerHTML = '<i class="fas fa-sync sync-spin"></i> جاري الحفظ...';
+        } else if (status === 'saved') {
+            icon.innerHTML = '<i class="fas fa-cloud"></i> تم الحفظ في السحابة';
+        } else {
+            icon.innerHTML = '<i class="fas fa-exclamation-triangle" style="color:red"></i> خطأ في الاتصال';
+        }
+    }
+
+    async function saveToFirebase() {
+        setCloudStatus('saving');
+        const data = {};
+        
+        // حفظ عنوان المستند
+        data.title = document.querySelector('.doc-title').innerText;
+
+        // حفظ الخلايا
+        for (let r = 1; r <= ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                const el = document.getElementById(`cell-${r}-${c}`);
+                if (c === 3) { // عمود التاريخ
+                    if (el.value) data[`${r}-${c}`] = { type: 'date', value: el.value };
+                } else { // الخلايا العادية
+                    if (el.innerText || el.dataset.formula) {
+                        data[`${r}-${c}`] = { type: 'text', text: el.innerText, formula: el.dataset.formula || '' };
+                    }
+                }
+            }
+        }
+
+        try {
+            // استخدام PUT لاستبدال البيانات في رابط Firebase المباشر
+            await fetch(FIREBASE_URL, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            setTimeout(() => setCloudStatus('saved'), 500);
+        } catch (e) {
+            setCloudStatus('error');
+        }
+    }
+
+    async function loadFromFirebase() {
+        setCloudStatus('saving');
+        try {
+            const response = await fetch(FIREBASE_URL);
+            const data = await response.json();
+            
+            if (data) {
+                if(data.title) document.querySelector('.doc-title').innerText = data.title;
+                
+                for (let r = 1; r <= ROWS; r++) {
+                    for (let c = 0; c < COLS; c++) {
+                        const cellData = data[`${r}-${c}`];
+                        if (cellData) {
+                            const el = document.getElementById(`cell-${r}-${c}`);
+                            if (cellData.type === 'date') {
+                                el.value = cellData.value;
+                            } else {
+                                el.innerText = cellData.text;
+                                if (cellData.formula) el.dataset.formula = cellData.formula;
+                            }
+                        }
+                    }
+                }
+            }
+            setCloudStatus('saved');
+        } catch (e) {
+            setCloudStatus('error');
+        }
+    }
+
+    // تهيئة الجداول عند فتح الصفحة
+    window.onload = initGrid;
+</script>
+
+</body>
+</html>
